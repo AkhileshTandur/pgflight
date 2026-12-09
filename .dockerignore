@@ -1,0 +1,10 @@
+.tools
+.git
+bin
+reports
+.terraform
+**/.terraform
+.env
+**/*.tfstate*
+**/*.tfplan
+**/__pycache__

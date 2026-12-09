@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pgflight-safety
+  namespace: pgflight
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: tests
+          image: pgflight-tests:local
+          imagePullPolicy: IfNotPresent
+          args: [safety]
+          env:
+            - name: PGFLIGHT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: PATRONI_SUPERUSER_PASSWORD
+            - name: PGHOST
+              value: haproxy
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 256Mi}

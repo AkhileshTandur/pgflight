@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: pgflight}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: postgres}
+  ports:
+    - {name: postgres, port: 5432}
+    - {name: patroni, port: 8008}

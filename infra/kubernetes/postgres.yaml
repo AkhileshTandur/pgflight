@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: pgflight}
+spec:
+  serviceName: postgres
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      terminationGracePeriodSeconds: 30
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels: {app: postgres}
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: postgres
+          image: pgflight-postgres:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef: {name: postgres-credentials}
+          ports:
+            - {name: postgres, containerPort: 5432}
+            - {name: patroni, containerPort: 8008}
+          readinessProbe:
+            httpGet: {path: /health, port: patroni}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/patroni}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 2Gi}

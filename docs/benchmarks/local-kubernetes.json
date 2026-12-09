@@ -1,0 +1,46 @@
+{
+  "verified_utc": "2026-12-09T07:43:27.6335139Z",
+  "kubernetes_version": "v1.33.1",
+  "topology": "compact kind: one node, three PostgreSQL pods",
+  "result": {
+    "safety_checks": "passed",
+    "checks": [
+      "migration replay",
+      "valid concurrent index",
+      "static risk refusal",
+      "server lock timeout",
+      "C lock telemetry",
+      "live preflight refusal"
+    ]
+  },
+  "pods": [
+    {
+      "name": "etcd-0",
+      "phase": "Running"
+    },
+    {
+      "name": "haproxy-5d976f9674-9kd8t",
+      "phase": "Running"
+    },
+    {
+      "name": "haproxy-5d976f9674-pds4q",
+      "phase": "Running"
+    },
+    {
+      "name": "pgflight-safety-jx7vq",
+      "phase": "Succeeded"
+    },
+    {
+      "name": "postgres-0",
+      "phase": "Running"
+    },
+    {
+      "name": "postgres-1",
+      "phase": "Running"
+    },
+    {
+      "name": "postgres-2",
+      "phase": "Running"
+    }
+  ]
+}

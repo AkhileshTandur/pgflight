@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: haproxy, namespace: pgflight}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: haproxy}
+  template:
+    metadata:
+      labels: {app: haproxy}
+      annotations:
+        pgflight/config-hash: "${haproxy_hash}"
+    spec:
+      containers:
+        - name: haproxy
+          image: haproxy:3.0.11-alpine
+          ports: [{containerPort: 5432}]
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: config, mountPath: /usr/local/etc/haproxy, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: haproxy}

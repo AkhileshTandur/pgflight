@@ -1,0 +1,72 @@
+name: pgflight
+x-pg: &pg
+  image: pgflight-postgres:local
+  build:
+    context: .
+    dockerfile: docker/postgres/Dockerfile
+  environment: &pg-env
+    PATRONI_SUPERUSER_PASSWORD: ${PGFLIGHT_PASSWORD:-pgflight-local-only}
+    PATRONI_REPLICATION_PASSWORD: ${PGFLIGHT_REPLICATION_PASSWORD:-replication-local-only}
+    PATRONI_REWIND_PASSWORD: ${PGFLIGHT_PASSWORD:-pgflight-local-only}
+  depends_on:
+    - etcd
+  healthcheck:
+    test: [CMD, curl, -fsS, http://localhost:8008/health]
+    interval: 3s
+    timeout: 2s
+    retries: 40
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.21
+    command: [etcd, --name=etcd, --data-dir=/etcd-data, --listen-client-urls=http://0.0.0.0:2379, --advertise-client-urls=http://etcd:2379, --listen-peer-urls=http://0.0.0.0:2380, --initial-advertise-peer-urls=http://etcd:2380, --initial-cluster=etcd=http://etcd:2380]
+    volumes: [etcd-data:/etcd-data]
+  pg1:
+    <<: *pg
+    hostname: pg1
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg1
+    volumes: [pg1-data:/var/lib/postgresql/patroni]
+  pg2:
+    <<: *pg
+    hostname: pg2
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg2
+    volumes: [pg2-data:/var/lib/postgresql/patroni]
+  pg3:
+    <<: *pg
+    hostname: pg3
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg3
+    volumes: [pg3-data:/var/lib/postgresql/patroni]
+  haproxy:
+    image: haproxy:3.0.11-alpine
+    volumes: [./docker/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+    ports: ['127.0.0.1:55432:5432']
+    depends_on: [pg1, pg2, pg3]
+  cli:
+    profiles: [tools]
+    image: pgflight-cli:local
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres@haproxy:5432/postgres?sslmode=disable
+      PGPASSWORD: ${PGFLIGHT_PASSWORD:-pgflight-local-only}
+  tests:
+    profiles: [tools]
+    image: pgflight-tests:local
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres@haproxy:5432/postgres?sslmode=disable
+      PGPASSWORD: ${PGFLIGHT_PASSWORD:-pgflight-local-only}
+    volumes:
+      - ./reports:/reports
+      - ./tests:/tests:ro
+volumes:
+  etcd-data:
+  pg1-data:
+  pg2-data:
+  pg3-data:

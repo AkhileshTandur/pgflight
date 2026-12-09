@@ -1,0 +1,11 @@
+.tools/
+bin/
+reports/
+.env
+*.tfstate*
+.terraform/
+*.tfplan
+__pycache__/
+*.so
+*.o
+*.bc

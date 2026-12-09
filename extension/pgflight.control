@@ -1,0 +1,5 @@
+comment = 'Live lock wait telemetry for migration preflight'
+default_version = '1.0'
+module_pathname = '$libdir/pgflight'
+relocatable = false
+schema = public
